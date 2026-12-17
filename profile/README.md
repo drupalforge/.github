@@ -75,3 +75,5 @@ Write **Drupal Forge**; use lowercase `drupalforge` only for machine names.
 
 Organization members can find access and administrator-resource information in
 the [member profile](https://github.com/drupalforge?view_as=member).
+
+For build failures, see the [build-error agent guide](https://github.com/drupalforge/.github/blob/main/docs/build-error-agent.md).
