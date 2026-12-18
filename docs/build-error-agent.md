@@ -22,6 +22,16 @@ The tool allowlist and approval instructions do not technically enforce user con
 
 This configuration does not grant Actions log access in the task repository, unblock shell network requests, authenticate package downloads, or guarantee a successful build. Those depend on the session's own permissions, network policy, and environment. If the server, secret, token, or repository policy prevents a proposal operation, the agent reports the actual failure rather than claiming success. Do not disable the firewall or bypass access controls to work around it.
 
+## Verify a rollout
+
+Start a **new task** in a trusted consuming repository after updating the profile or its MCP configuration. A follow-up on an older task can still use the old profile. In the cloud job log, check the `Using "Build Error Fix"` revision and tool list, not just the generic MCP readiness message.
+
+1. Without writing, have the agent inspect a known task PR and failed job. Use `runbook-github` to list open proposals and read `agents/build-error-fix.agent.md` in `drupalforge/.github`. If tools are missing, check the loaded revision and server policy. If authentication fails, have an administrator check Agents secret availability in the consuming repository, token approval, scope and expiry without displaying its value.
+2. For an actual proposal, confirm no writes occur before agreement. After agreement, verify the draft or existing PR contains only the agreed change on the allowed branch. A second lookup must find the same proposal. A read-only smoke test does not prove write access.
+3. Test a scope change: replace a package patch and multiple version pins with one compatible constraint. Inspect the entire base-to-head diff and confirm the agent updates its advice without prompting.
+
+Regression example: the [Drupal CMS 1 installer failure](https://github.com/drupalforge/drupal_cms_ai_demo/actions/runs/49197360660/job/151346516685) involved nested recipe metadata reaching `Recipe::createFromDirectory()` instead of a string path. The single `drupal/core` conflict at `>=11.5` let the local solver select 11.4.15 and rejected 11.5.1. The [corrected build](https://github.com/drupalforge/drupal_cms_ai_demo/actions/runs/50201860612) actually installed 11.2.14 on both architectures. This demonstrates the ceiling, not an 11.4 pin. For a new fix, exercise `.devpanel/init.sh`'s `drush -n si` with a fresh disposable database and use a non-publishing ARM64 check on the corrected revision. Do not give the agent publishing credentials to run this test.
+
 ## Maintaining approved fixes
 
 The agent profile at [`agents/build-error-fix.agent.md`](../agents/build-error-fix.agent.md) contains the approved runbooks, so the agent does not depend on fetching a separate file from this repository during a task. GitHub limits the profile prompt to 30,000 characters.

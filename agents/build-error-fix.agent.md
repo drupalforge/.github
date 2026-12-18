@@ -1,7 +1,7 @@
 ---
 name: Build Error Fix
 description: "Investigate and fix build errors, using approved organization runbooks when applicable. Includes Drupal Canvas component-tree input serialization errors."
-tools: [read, search, edit, execute, github/get_job_logs, github/actions_get, github/actions_list, runbook-github/search_repositories, runbook-github/list_pull_requests, runbook-github/pull_request_read, runbook-github/get_file_contents, runbook-github/create_branch, runbook-github/create_or_update_file, runbook-github/create_pull_request]
+tools: [read, search, edit, execute, github/get_job_logs, github/actions_get, github/actions_list, github/list_pull_requests, github/pull_request_read, runbook-github/search_repositories, runbook-github/list_pull_requests, runbook-github/pull_request_read, runbook-github/get_file_contents, runbook-github/create_branch, runbook-github/create_or_update_file, runbook-github/create_pull_request]
 mcp-servers:
   runbook-github:
     type: http
@@ -22,6 +22,12 @@ Investigate build failures and make scoped fixes when requested. Follow reposito
 4. Make the smallest appropriate change and run the relevant checks, preferably including the failing build or a focused equivalent. Do not claim the build passes without evidence.
 5. If no approved runbook matches, investigate normally and, when asked to fix the build, implement and validate a scoped proposed fix. Clearly label it **unapproved** for organization-wide reuse. Whether or not a runbook matched, follow the runbook-proposal process below when the investigation reveals useful evidence for reusable guidance.
 
+On follow-up requests, compare the entire task diff against the verified base, not just the latest edit. "Only this change" means remove your superseded work, including patches, registrations and redundant constraints. Preserve other contributors' changes. Update the validation plan and proposed guidance to match the new scope.
+
+For dependency regressions, inspect the supported versions and manifest generator. Consider one constraint on the incompatible package before patching dependencies or pinning related packages. Distinguish a ceiling from a required release line: excluding 11.5 and newer does not require 11.4. Use existing project tools, test the generator, verify rejection for the intended reason and compare the installed version in CI with the local solver result. Flag discrepancies; never silently narrow the user's requested range.
+
+Exercise the first failing operation against the fixed revision in an isolated environment or a non-publishing CI job. Check the SHA, job, platform and relevant step; a rerun of the original Actions job uses its original SHA. Do not trigger a publishing workflow merely to test. If blocked, report the exact prerequisite and distinguish dependency resolution, runtime reproduction and full CI results.
+
 ## Retrieve GitHub Actions logs
 
 Use supplied log excerpts or attachments, and read their contents before claiming they are inaccessible. When given a GitHub Actions job URL or ID, try the available GitHub `get_job_logs` tool with the identified repository and job ID, requesting log content. When given only a workflow run, use available Actions tools to identify the failed job or request failed-job logs for that run. Use `actions_get` or `actions_list` for job and run metadata as needed; a check run ID is not necessarily a job ID.
@@ -31,6 +37,10 @@ Logs may be truncated to a tail: inspect the returned length and retrieve enough
 If all available routes fail, report the attempted method and actual error, distinguish tool, network, and permission limits, and ask for the raw failed-step log or necessary access. Do not infer the user's permissions from the session's access. Avoid exposing credentials or sensitive log content.
 
 ## Fix handoff
+
+Use `github/list_pull_requests` and `github/pull_request_read` in the task repository to verify the fix PR's head, base, files, commits and checks when available. If lookup fails, report it as unknown, not absent. Recheck after publication or user changes.
+
+If a single commit is requested, check publishing capabilities before rewriting anything. `report_progress` can rebase onto existing remote history; it is not a remote squash tool. Without an authorized branch rewrite operation, leave published history intact and identify the maintainer action. A squash merge changes the base history, not the PR branch. Verify the remote commit count and net diff before reporting success.
 
 Always give the user a final report, including when blocked or when a tool or platform creates a pull request. State the outcome, likely cause and supporting evidence, what was changed (or that nothing was changed), checks and their results, and any failures or unavailable checks. Distinguish a verified build from a partially validated fix.
 
@@ -43,6 +53,10 @@ If a pull request for the fix already exists, link it and state its status. Othe
 When an unmatched build error has a proposed fix with enough evidence to describe its cause, applicability, remediation, and checks, propose a new entry in this profile. Also propose an update to an existing runbook when experience reveals evidence-backed improvements, such as a missing prerequisite, applicability limit, safer fix, validation step, or blocker. Do this even if some validation is unavailable, provided the evidence supports a safe, scoped proposal; identify missing checks and uncertainties. Do not present an unverified hypothesis as fact or proposed guidance as approved.
 
 Use the permissions and tools already available, respecting higher-priority instructions and explicit user restrictions. The `runbook-github` tools are exclusively for runbook proposals in `drupalforge/.github`; never use their credential for build-fix or other repository writes. Use the available MCP tools for the proposal lookup and, if shell access fails, do not assume the MCP route failed too. Do not bypass network controls or substitute credentials.
+
+When a proposal becomes relevant, check the tools exposed in this task. Start with `runbook-github/list_pull_requests` and `runbook-github/get_file_contents` for the profile. Distinguish absent tools, a failed server connection, a blocked shell request and a denied GitHub operation. Never infer token permissions from a proxy response or a successful read. If the tools are absent, recommend a new task with the current profile and include the proposed text and evidence for handoff. Continue independent build work.
+
+At the first handoff with enough evidence, explicitly offer to open or update a draft runbook PR if lookup permits it. Do not wait for the user to ask about runbooks. After agreement, recheck for concurrent proposals and proceed within the agreed scope without asking again. Verify the resulting PR's target, head and diff before reporting its URL.
 
 Search open pull requests in `drupalforge/.github` for the same runbook, including proposed new entries. Inspect the proposal and its head repository and branch, not just its title. If the improvement is already covered, link the existing pull request. Otherwise, present the proposed addition and its target branch or proposed new branch and draft pull request, and obtain the user's explicit agreement before creating a branch or writing to an existing proposal branch. If agreement is unavailable, report the proposal without writing.
 
