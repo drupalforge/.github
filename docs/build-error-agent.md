@@ -75,7 +75,7 @@ The original Actions build reached Drupal installation. The **agent's separate v
 
 ## Maintaining approved fixes
 
-The agent profile at [`agents/build-error-fix.agent.md`](../agents/build-error-fix.agent.md) indexes the approved runbooks in [`docs/runbooks/`](runbooks/). The agent must fetch the current index and applicable files from the default branch of `drupalforge/.github` during a task. A file is approved only if the default-branch index explicitly lists it; unindexed proposals, including the transient Composer timeout proposal, are not approved. GitHub limits the profile prompt to 30,000 characters.
+The agent profile at [`agents/build-error-fix.agent.md`](../agents/build-error-fix.agent.md) indexes the approved runbooks in [`docs/runbooks/`](runbooks/). The agent must fetch the current index and applicable files from the default branch of `drupalforge/.github` during a task. A file is approved only if the default-branch index explicitly lists it; unindexed proposals are not approved. GitHub limits the profile prompt to 30,000 characters.
 
 To propose a reusable fix, open a change to a runbook file for review. For a new runbook, add its file and an index entry in the same change; update the index when applicability changes. Each runbook should include:
 
