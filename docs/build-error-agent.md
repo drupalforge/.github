@@ -75,7 +75,7 @@ The original Actions build reached Drupal installation. The **agent's separate v
 
 ## Maintaining approved fixes
 
-The agent profile at [`agents/build-error-fix.agent.md`](../agents/build-error-fix.agent.md) indexes the approved runbooks in [`docs/runbooks/`](runbooks/). The agent must fetch the current index and applicable files from the default branch of `drupalforge/.github` during a task. A file is approved only if the default-branch index explicitly lists it; unindexed proposals are not approved. GitHub limits the profile prompt to 30,000 characters.
+The agent profile at [`agents/build-error-fix.agent.md`](../agents/build-error-fix.agent.md) indexes the approved runbooks in [`docs/runbooks/`](runbooks/). The agent must fetch the current index and applicable files from the default branch of `drupalforge/.github` during a task. A file is approved only if the default-branch index explicitly lists it and the runbook itself is marked approved; unindexed or proposed-status files are not approved. GitHub limits the profile prompt to 30,000 characters.
 
 To propose a reusable fix, open a change to a runbook file for review. For a new runbook, add its file and an index entry in the same change; update the index when applicability changes. Each runbook should include:
 
@@ -83,7 +83,7 @@ To propose a reusable fix, open a change to a runbook file for review. For a new
 - Source-access and other prerequisites, plus safe, scoped remediation.
 - Checks that establish the fix works and a handoff for upstream-owned changes or remaining limitations.
 
-Include evidence and validation in the proposed change; avoid sensitive logs, credentials, or unverified claims. A fix becomes approved guidance when reviewed and merged into the default branch of `drupalforge/.github`. Repository administrators are responsible for configuring any required review or branch protection; this document does not enforce it.
+Include evidence and validation in the proposed change; avoid sensitive logs, credentials, or unverified claims. To approve a runbook, the PR must explicitly mark its file as approved and add it to the approved index, then be reviewed and merged into the default branch of `drupalforge/.github`. Merging does not automatically change a file's status or index membership; a PR merged without those edits leaves the runbook unapproved until a follow-up PR makes them. Repository administrators are responsible for configuring any required review or branch protection; this document does not enforce it.
 
 After release, test the agent in an organization repository with both a matching error and an unfamiliar one. Confirm it starts with a plan, applies only matching guidance, and offers unapproved choices without editing until the user chooses. Test a user-specified fix without a redundant choice, and a session that cannot receive an answer. Confirm it identifies each changed file and provides a reviewable diff, reports checks, offers or links a fix pull request, and summarizes lessons and proposes evidence-backed runbook additions or improvements. Check that it asks for agreement before creating or modifying a runbook branch, and that it does not write when agreement is unavailable. Test an existing proposal for the same runbook, including already-covered changes and an inaccessible branch. Also test local-only changes, unavailable validation, and cross-repository access: the agent should report limitations without claiming changes were published or a proposal created or updated.
 
