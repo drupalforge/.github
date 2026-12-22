@@ -7,8 +7,8 @@ mcp-servers:
     type: http
     url: https://api.githubcopilot.com/mcp/
     headers:
-      Authorization: "******"
-      X-MCP-Tools: "******"
+      Authorization: "Bearer $COPILOT_MCP_RUNBOOK_GITHUB_TOKEN"
+      X-MCP-Tools: "search_repositories,list_pull_requests,pull_request_read,get_file_contents,create_branch,create_or_update_file,create_pull_request"
     tools: [search_repositories, list_pull_requests, pull_request_read, get_file_contents, create_branch, create_or_update_file, create_pull_request]
 ---
 
