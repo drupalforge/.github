@@ -1,6 +1,4 @@
-# Proposed runbook: Transient Composer download timeouts
-
-**Status:** Proposed guidance; not approved until reviewed and merged.
+# Approved runbook: Transient Composer download timeouts
 
 ## Symptoms and applicability
 

@@ -1,0 +1,19 @@
+# Approved runbook: Composer generated Drupal project changes major version
+
+**Symptoms and applicability:** A build using an unversioned Composer `create-project` for `drupal/recommended-project` starts failing dependency resolution after the default project major advances. Apply this runbook only after confirming the generated project version, the actual conflicting package constraints, and that the deployment is intended to remain on Drupal 11 while those packages do not support Drupal 12. Do not assume a repository with no recent changes has no other external or environment changes. This is not a general instruction to pin every Composer project or to prevent an intended Drupal upgrade.
+
+1. Compare the failed build with the last successful build where available. Inspect the generator, its `PROJECT` override, Composer and PHP versions, and the versions and constraints selected by Composer. Establish that the generated Drupal 12 project and its dependencies cause the conflict rather than treating a downstream Symfony or Drush error alone as proof. Verify that Drupal 11 is supported and intended for the affected deployment. Determine whether any `PROJECT` override is required by the deployed application or is only used to test the starter template; do not treat test-only override support as a deployment requirement.
+2. For the matching unversioned default, constrain the generated project to Drupal 11 instead of changing individual Drush or code-generator constraints. When the override is only for starter-template testing and is not needed in deployment, set the project directly and use the Drupal 11 constraint:
+
+   ```sh
+   PROJECT=drupal/recommended-project
+   composer create-project --no-install ${PROJECT}:^11
+   ```
+
+   Do not preserve conditional `PROJECT` override handling solely for starter-template tests. If the deployed application genuinely needs a different project, or Drupal 11 is not intended, stop and ask for the desired compatibility policy rather than silently changing it.
+3. In an isolated environment using the build's PHP and Composer context, generate the project and run the relevant dependency resolution with the same package requirements. Confirm the selected Drupal core and related package versions satisfy the intended constraint and that the original conflict is resolved. Exercise the failing operation on the fixed revision in a non-publishing build when available; report solver-only validation and any blocked checks separately.
+4. Report the pin, its compatibility implications and remaining validation. If the project should eventually support Drupal 12, hand off that upgrade separately rather than presenting the pin as Drupal 12 compatibility.
+
+**Evidence:** The [ai_search ARM64 build](https://github.com/drupalforge/ai_search/actions/runs/49200046415/job/151355415177) encountered a Drupal 12/Symfony YAML 8 dependency conflict. The user-selected [fix](https://github.com/drupalforge/ai_search/commit/568e87fe630dc538505a2b6d95f8ce050e2c73bb) pinned the generated project to `^11` and removed the preceding Drush and code-generator overrides. A local Composer dry-run resolved Drupal Core 11.5.1, Drush 13.8.1 and Symfony YAML 7.4.27; the full publishing workflow was not rerun.
+
+**Additional evidence:** In [Umami's ARM64 build](https://github.com/drupalforge/umami/actions/runs/49197611795/job/151347640299), Composer selected `drupal/recommended-project` 12.0.0; `drupal/core-recommended` required Symfony YAML 8.2 while Drush 13.8 required Symfony YAML 6 or 7. The merged [Umami fix](https://github.com/drupalforge/umami/pull/11) assigns `PROJECT=drupal/recommended-project` directly and constrains project creation to `^11`, removing the test-only override behavior. A Composer dry-run resolved Drupal Core 11.5.1, Drush 13.8.1 and Symfony YAML 7.4.27. The full publishing workflow was not rerun; this evidence supports the solver fix, not a claim that the complete build passed.
